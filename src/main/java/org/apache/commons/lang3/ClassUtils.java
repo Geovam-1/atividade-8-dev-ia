@@ -386,15 +386,51 @@ public class ClassUtils {
         if (className.length() <= lengthHint) {
             return className;
         }
-        // Keep the array encoding (for example "[[L" ... ";") intact and only abbreviate the element class name
-        int dims = 0;
-        while (dims < className.length() && className.charAt(dims) == '[') {
-            dims++;
+        final String arrayAbbreviation = getAbbreviatedArrayName(className, lengthHint);
+        if (arrayAbbreviation != null) {
+            return arrayAbbreviation;
         }
+        return abbreviateClassName(className, lengthHint);
+    }
+
+    /**
+     * Abbreviates the element class name of an array encoding, for example {@code "[[Ljava.lang.String;"}.
+     *
+     * @param className The class name to abbreviate.
+     * @param lengthHint The desired length of the abbreviated name.
+     * @return The abbreviated array name or {@code null} if the class name is not an array encoding.
+     */
+    private static String getAbbreviatedArrayName(final String className, final int lengthHint) {
+        final int dims = countArrayDimensions(className);
         if (dims > 0 && className.length() > dims + 2 && className.charAt(dims) == 'L' && className.charAt(className.length() - 1) == ';') {
             final String elementName = className.substring(dims + 1, className.length() - 1);
             return className.substring(0, dims + 1) + getAbbreviatedName(elementName, Math.max(1, lengthHint - dims - 2)) + ';';
         }
+        return null;
+    }
+
+    /**
+     * Counts the leading array dimensions of a class name.
+     *
+     * @param className The class name to inspect.
+     * @return The number of leading {@code '['} characters.
+     */
+    private static int countArrayDimensions(final String className) {
+        int dims = 0;
+        while (dims < className.length() && className.charAt(dims) == '[') {
+            dims++;
+        }
+        return dims;
+    }
+
+    /**
+     * Abbreviates a non-array class name by shortening its package names.
+     *
+     * @param className The class name to abbreviate.
+     * @param lengthHint The desired length of the abbreviated name.
+     * @return The abbreviated class name.
+     */
+    private static String abbreviateClassName(final String className, final int lengthHint) {
         final char[] abbreviated = className.toCharArray();
         int target = 0;
         int source = 0;

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+
+echo "[SENSOR] Validando código antes do commit..."
+
+if ! "$(git rev-parse --show-toplevel)/sensor.sh"; then
+    echo
+    echo "[GIT] Commit bloqueado pelo sensor de qualidade."
+    exit 1
+fi
+
+echo "[GIT] Sensor aprovado. Commit permitido."
+exit 0
